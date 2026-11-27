@@ -26,3 +26,6 @@ uvicorn contact_api:app --reload
 
 The API provides `GET /health`, `POST /contacts`, `POST /contacts/{contact_id}/notes`,
 and `POST /contacts/ask`.
+
+Run `python demo_contacts.py` to load fictional sample contacts and try a few
+search queries.
