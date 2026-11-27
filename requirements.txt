@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+langchain-chroma
+langchain-classic
+langchain-community
+langchain-core
+langchain-google-genai
+langchain-huggingface
+sentence-transformers
