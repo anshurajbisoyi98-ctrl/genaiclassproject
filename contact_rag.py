@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from datetime import date
 from typing import Any, Dict, List, Optional
 
@@ -163,6 +164,11 @@ class ContactIntelligenceSystem:
         for contact in self.contacts.values():
             all_docs.extend(contact_to_documents(contact))
 
+        current_ids = {d.metadata["chunk_id"] for d in all_docs}
+        stale_ids = [i for i in self.vectorstore.get(include=[])["ids"] if i not in current_ids]
+        if stale_ids:
+            self.vectorstore.delete(ids=stale_ids)
+
         if not all_docs:
             self.bm25_retriever = None
             self.hybrid_retriever = None
@@ -201,7 +207,10 @@ class ContactIntelligenceSystem:
 
     def _expand_queries(self, question: str) -> List[str]:
         raw = self.rewrite_chain.invoke({"question": question})
-        variants = [q.strip("-•* 123.") for q in raw.splitlines() if q.strip()]
+        variants = [
+            re.sub(r"^\s*(?:[-•*]|\d+[.)])\s*", "", q).strip() for q in raw.splitlines() if q.strip()
+        ]
+        variants = [v for v in variants if v]
         seen = {question.lower()}
         queries = [question]
         for v in variants:
